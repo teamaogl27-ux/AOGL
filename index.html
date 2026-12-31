@@ -6,35 +6,95 @@
   <title>AOGL — Autonomous Operations & Generative Logic</title>
   <style>
     :root {
-      --bg: #0b0f19;
-      --card: #121826;
+      --bg: #070b14;
+      --surface: #111827;
+      --surface-2: #1f2937;
       --accent: #3b82f6;
       --accent-hover: #2563eb;
-      --text: #f3f4f6;
+      --text: #f9fafb;
       --muted: #9ca3af;
-      --border: #1f2937;
+      --border: #374151;
+      --danger: #ef4444;
+      --success: #10b981;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
     header {
-      padding: 14px 18px;
-      background: var(--card);
+      padding: 12px 16px;
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
     }
-    .brand h1 { font-size: 1.15rem; letter-spacing: 1px; color: #fff; }
-    .brand p { font-size: 0.7rem; color: var(--muted); }
-    .btn-sm {
-      background: var(--border);
+
+    .brand h1 {
+      font-size: 1.15rem;
+      letter-spacing: 1.5px;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .brand p {
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    select, .btn-sm {
+      background: var(--surface-2);
       color: var(--text);
-      border: 1px solid #374151;
-      padding: 6px 12px;
+      border: 1px solid var(--border);
+      padding: 6px 10px;
       border-radius: 8px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       cursor: pointer;
+      outline: none;
     }
+
+    .btn-sm.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--danger);
+      margin-right: 4px;
+    }
+
+    .status-dot.ready {
+      background: var(--success);
+    }
+
     #chat {
       flex: 1;
       overflow-y: auto;
@@ -42,72 +102,142 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      scroll-behavior: smooth;
     }
+
     .msg {
-      max-width: 85%;
+      max-width: 88%;
       padding: 12px 14px;
       border-radius: 12px;
       line-height: 1.5;
       font-size: 0.92rem;
       white-space: pre-wrap;
+      word-break: break-word;
     }
-    .user { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 2px; }
-    .agent { align-self: flex-start; background: var(--card); border: 1px solid var(--border); border-bottom-left-radius: 2px; }
+
+    .user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: #fff;
+      border-bottom-right-radius: 2px;
+    }
+
+    .agent {
+      align-self: flex-start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 2px;
+    }
+
+    .error-msg {
+      align-self: flex-start;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid var(--danger);
+      color: #fca5a5;
+      font-size: 0.85rem;
+    }
+
     .tool-log {
       align-self: flex-start;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: #60a5fa;
       background: rgba(59, 130, 246, 0.1);
-      border: 1px dashed #3b82f6;
+      border: 1px dashed var(--accent);
       padding: 6px 10px;
       border-radius: 8px;
     }
+
     .input-bar {
-      padding: 12px;
-      background: var(--card);
+      padding: 10px 12px;
+      background: var(--surface);
       border-top: 1px solid var(--border);
       display: flex;
       gap: 8px;
+      align-items: center;
     }
+
     input[type="text"], input[type="password"] {
       flex: 1;
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 12px;
+      padding: 11px 12px;
       border-radius: 10px;
       outline: none;
       font-size: 0.95rem;
     }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    .icon-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .icon-btn.listening {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.2);
+    }
+
     button.send {
       background: var(--accent);
       color: #fff;
       border: none;
-      padding: 0 18px;
+      padding: 11px 18px;
       border-radius: 10px;
       font-weight: 600;
       cursor: pointer;
     }
-    button.send:hover { background: var(--accent-hover); }
+
+    button.send:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
     #settingsModal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.7);
+      background: rgba(0, 0, 0, 0.8);
       justify-content: center;
       align-items: center;
       padding: 16px;
+      z-index: 100;
     }
+
     .modal-box {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
       padding: 20px;
       border-radius: 14px;
       width: 100%;
-      max-width: 380px;
+      max-width: 400px;
       display: flex;
       flex-direction: column;
       gap: 12px;
+    }
+
+    .modal-box h3 {
+      font-size: 1.05rem;
+    }
+
+    .modal-box p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
     }
   </style>
 </head>
@@ -118,26 +248,44 @@
       <h1>AOGL</h1>
       <p>Autonomous Operations & Generative Logic</p>
     </div>
-    <button class="btn-sm" onclick="openSettings()">API Key</button>
+    <div class="controls">
+      <select id="modelSelect" title="Select Gemini Model">
+        <option value="gemini-2.5-flash">2.5 Flash (Fast)</option>
+        <option value="gemini-2.5-pro">2.5 Pro (Smart)</option>
+        <option value="gemini-2.0-flash">2.0 Flash</option>
+      </select>
+      <button class="btn-sm" onclick="clearChat()">Clear</button>
+      <button class="btn-sm primary" onclick="openSettings()">
+        <span class="status-dot" id="statusDot"></span>API Key
+      </button>
+    </div>
   </header>
 
   <main id="chat">
-    <div class="msg agent">Hello! Main <strong>AOGL</strong> hoon. Aap mujhe koi bhi task de sakte hain — jaise plan banana, note save karna, ya script draft karna. Shuru karne ke liye upar <strong>API Key</strong> set karein.</div>
+    <div class="msg agent">
+      Hello! Main <strong>AOGL</strong> hoon.<br><br>
+      Built-in tools ready hain:<br>
+      • <strong>saveNote</strong> — koi bhi task ya idea save karein<br>
+      • <strong>getSavedNotes</strong> — purane saved notes dekhein<br>
+      • <strong>clearNotes</strong> — notes delete karein<br><br>
+      Shuru karne ke liye upar <strong>API Key</strong> set karein.
+    </div>
   </main>
 
   <div class="input-bar">
-    <input type="text" id="userInput" placeholder="AOGL ko koi command dein..." onkeydown="if(event.key==='Enter') sendMessage()" />
-    <button class="send" onclick="sendMessage()">Send</button>
+    <button class="icon-btn" id="micBtn" onclick="startVoice()" title="Voice Input">🎤</button>
+    <input type="text" id="userInput" placeholder="AOGL ko command dein..." onkeydown="if(event.key==='Enter') sendMessage()" />
+    <button class="send" id="sendBtn" onclick="sendMessage()">Send</button>
   </div>
 
   <div id="settingsModal">
     <div class="modal-box">
-      <h3>Gemini API Setup</h3>
-      <p style="font-size:0.8rem; color:var(--muted);">Apni Google AI Studio Gemini API Key yahan daalein (ye sirf aapke browser mein save hogi).</p>
-      <input type="password" id="apiKeyInput" placeholder="AIza..." />
-      <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <h3>Gemini API Key Setup</h3>
+      <p>Apni Google AI Studio API Key yahan paste karein. Ye sirf aapke browser mein safe save hoti hai.</p>
+      <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
+      <div class="modal-actions">
         <button class="btn-sm" onclick="closeSettings()">Cancel</button>
-        <button class="btn-sm" style="background:var(--accent); border:none;" onclick="saveKey()">Save</button>
+        <button class="btn-sm primary" onclick="saveKey()">Save Key</button>
       </div>
     </div>
   </div>
@@ -146,11 +294,34 @@
     const chat = document.getElementById("chat");
     const userInput = document.getElementById("userInput");
     const apiKeyInput = document.getElementById("apiKeyInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const micBtn = document.getElementById("micBtn");
+    const modelSelect = document.getElementById("modelSelect");
+    const statusDot = document.getElementById("statusDot");
 
-    let apiKey = localStorage.getItem("aogl_gemini_key") || "";
-    let savedNotes = JSON.parse(localStorage.getItem("aogl_notes") || "[]");
+    let apiKey = (localStorage.getItem("aogl_gemini_key") || "").trim();
+    let savedNotes = [];
+    try {
+      savedNotes = JSON.parse(localStorage.getItem("aogl_notes") || "[]");
+    } catch {
+      savedNotes = [];
+    }
 
-    // Agent Tools Definition (Function Calling)
+    function updateStatus() {
+      if (apiKey && apiKey.length > 10) {
+        statusDot.classList.add("ready");
+      } else {
+        statusDot.classList.remove("ready");
+      }
+    }
+    updateStatus();
+
+    const savedModel = localStorage.getItem("aogl_model");
+    if (savedModel) modelSelect.value = savedModel;
+    modelSelect.addEventListener("change", () => {
+      localStorage.setItem("aogl_model", modelSelect.value);
+    });
+
     const tools = [{
       functionDeclarations: [
         {
@@ -160,7 +331,7 @@
             type: "OBJECT",
             properties: {
               title: { type: "STRING", description: "Short title of the note" },
-              content: { type: "STRING", description: "Details of the note or task" }
+              content: { type: "STRING", description: "Full content of the note or task" }
             },
             required: ["title", "content"]
           }
@@ -168,6 +339,11 @@
         {
           name: "getSavedNotes",
           description: "Retrieve all notes and tasks previously saved by the user.",
+          parameters: { type: "OBJECT", properties: {} }
+        },
+        {
+          name: "clearNotes",
+          description: "Delete all saved notes from local memory.",
           parameters: { type: "OBJECT", properties: {} }
         }
       ]
@@ -177,69 +353,132 @@
       apiKeyInput.value = apiKey;
       document.getElementById("settingsModal").style.display = "flex";
     }
+
     function closeSettings() {
       document.getElementById("settingsModal").style.display = "none";
     }
+
     function saveKey() {
-      apiKey = apiKeyInput.value.trim();
+      const val = apiKeyInput.value.trim();
+      if (!val) {
+        alert("Please enter a valid API key.");
+        return;
+      }
+      apiKey = val;
       localStorage.setItem("aogl_gemini_key", apiKey);
+      updateStatus();
       closeSettings();
-      addMessage("API Key save ho gayi! Ab AOGL ready hai.", "agent");
+      addMessage("API Key save ho gayi hai. Green dot ON hai — ab AOGL ready hai!", "agent");
+    }
+
+    function clearChat() {
+      chat.innerHTML = `<div class="msg agent">Chat clear ho gayi. Naya command dein!</div>`;
     }
 
     function addMessage(text, type) {
       const div = document.createElement("div");
-      div.className = type === "tool" ? "tool-log" : `msg ${type}`;
-      div.innerHTML = text;
+      if (type === "tool") {
+        div.className = "tool-log";
+        div.innerHTML = text;
+      } else if (type === "error") {
+        div.className = "msg error-msg";
+        div.textContent = text;
+      } else {
+        div.className = `msg ${type}`;
+        div.textContent = text;
+      }
       chat.appendChild(div);
       chat.scrollTop = chat.scrollHeight;
+      return div;
+    }
+
+    function startVoice() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        addMessage("Is browser mein voice input supported nahi hai.", "error");
+        return;
+      }
+      const recognition = new SpeechRecognition();
+      recognition.lang = "hi-IN";
+      micBtn.classList.add("listening");
+      recognition.start();
+
+      recognition.onresult = (event) => {
+        userInput.value = event.results[0][0].transcript;
+        micBtn.classList.remove("listening");
+      };
+      recognition.onerror = () => micBtn.classList.remove("listening");
+      recognition.onend = () => micBtn.classList.remove("listening");
     }
 
     async function callGemini(contents) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+      const model = modelSelect.value;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           systemInstruction: {
-            parts: [{ text: "You are AOGL (Autonomous Operations & Generative Logic), an advanced AI agent. Reply concisely in Hinglish/English matching the user. Use tools whenever asked to save or read notes/tasks." }]
+            parts: [{
+              text: "You are AOGL (Autonomous Operations & Generative Logic), an advanced AI agent. Reply concisely and accurately in the same language as the user (Hinglish/English/Hindi). Use tools whenever asked to save, retrieve, or clear notes/tasks."
+            }]
           },
           contents,
           tools
         })
       });
-      return await res.json();
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error?.message || `HTTP ${res.status} Error`);
+      }
+      return data;
     }
 
     async function sendMessage() {
       const text = userInput.value.trim();
       if (!text) return;
-      if (!apiKey) { openSettings(); return; }
+      if (!apiKey) {
+        openSettings();
+        return;
+      }
 
       addMessage(text, "user");
       userInput.value = "";
+      sendBtn.disabled = true;
 
+      const loadingMsg = addMessage("Thinking...", "agent");
       let contents = [{ role: "user", parts: [{ text }] }];
+
       try {
-        let data = await callGemini(contents);
+        const data = await callGemini(contents);
         const candidate = data.candidates?.[0]?.content;
-        if (!candidate) {
-          addMessage("Error: " + (data.error?.message || "Invalid response"), "agent");
+        if (!candidate || !candidate.parts || candidate.parts.length === 0) {
+          loadingMsg.remove();
+          addMessage("Error: Model ne koi response nahi diya. Doosra model try karein.", "error");
           return;
         }
 
-        const part = candidate.parts?.[0];
+        const part = candidate.parts[0];
         if (part.functionCall) {
           const { name, args } = part.functionCall;
-          addMessage(`⚙️ Executing tool: <b>${name}</b>`, "tool");
+          loadingMsg.remove();
+          addMessage(`Executing tool: <b>${name}</b>`, "tool");
 
           let toolResult = {};
           if (name === "saveNote") {
-            savedNotes.push({ title: args.title, content: args.content, date: new Date().toLocaleString() });
+            savedNotes.push({
+              title: args.title || "Untitled",
+              content: args.content || "",
+              date: new Date().toLocaleString()
+            });
             localStorage.setItem("aogl_notes", JSON.stringify(savedNotes));
             toolResult = { status: "success", message: `Saved note: ${args.title}` };
           } else if (name === "getSavedNotes") {
             toolResult = { notes: savedNotes };
+          } else if (name === "clearNotes") {
+            savedNotes = [];
+            localStorage.setItem("aogl_notes", "[]");
+            toolResult = { status: "success", message: "All notes cleared." };
           }
 
           contents.push(candidate);
@@ -252,10 +491,19 @@
           const finalText = followUp.candidates?.[0]?.content?.parts?.[0]?.text || "Task complete.";
           addMessage(finalText, "agent");
         } else {
-          addMessage(part.text, "agent");
+          loadingMsg.textContent = part.text || "Done.";
         }
       } catch (err) {
-        addMessage("Network error: " + err.message, "agent");
+        loadingMsg.remove();
+        let hint = "";
+        if (err.message.toLowerCase().includes("api key")) {
+          hint = "\n(Fix: Upar API Key button se valid Google AI Studio key daalein.)";
+        } else if (err.message.toLowerCase().includes("not found") || err.message.toLowerCase().includes("deprecated")) {
+          hint = "\n(Fix: Upar dropdown se koi doosra Gemini model select karein.)";
+        }
+        addMessage(`Error: ${err.message}${hint}`, "error");
+      } finally {
+        sendBtn.disabled = false;
       }
     }
   </script>
