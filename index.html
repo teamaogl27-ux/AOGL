@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AOGL — Autonomous Operations & Generative Logic</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #121826;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #1f2937;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; }
+    header {
+      padding: 14px 18px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand h1 { font-size: 1.15rem; letter-spacing: 1px; color: #fff; }
+    .brand p { font-size: 0.7rem; color: var(--muted); }
+    .btn-sm {
+      background: var(--border);
+      color: var(--text);
+      border: 1px solid #374151;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg {
+      max-width: 85%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      line-height: 1.5;
+      font-size: 0.92rem;
+      white-space: pre-wrap;
+    }
+    .user { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 2px; }
+    .agent { align-self: flex-start; background: var(--card); border: 1px solid var(--border); border-bottom-left-radius: 2px; }
+    .tool-log {
+      align-self: flex-start;
+      font-size: 0.78rem;
+      color: #60a5fa;
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px dashed #3b82f6;
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+    .input-bar {
+      padding: 12px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+    input[type="text"], input[type="password"] {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px;
+      border-radius: 10px;
+      outline: none;
+      font-size: 0.95rem;
+    }
+    button.send {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.send:hover { background: var(--accent-hover); }
+    #settingsModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 20px;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 380px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>AOGL</h1>
+      <p>Autonomous Operations & Generative Logic</p>
+    </div>
+    <button class="btn-sm" onclick="openSettings()">API Key</button>
+  </header>
+
+  <main id="chat">
+    <div class="msg agent">Hello! Main <strong>AOGL</strong> hoon. Aap mujhe koi bhi task de sakte hain — jaise plan banana, note save karna, ya script draft karna. Shuru karne ke liye upar <strong>API Key</strong> set karein.</div>
+  </main>
+
+  <div class="input-bar">
+    <input type="text" id="userInput" placeholder="AOGL ko koi command dein..." onkeydown="if(event.key==='Enter') sendMessage()" />
+    <button class="send" onclick="sendMessage()">Send</button>
+  </div>
+
+  <div id="settingsModal">
+    <div class="modal-box">
+      <h3>Gemini API Setup</h3>
+      <p style="font-size:0.8rem; color:var(--muted);">Apni Google AI Studio Gemini API Key yahan daalein (ye sirf aapke browser mein save hogi).</p>
+      <input type="password" id="apiKeyInput" placeholder="AIza..." />
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn-sm" onclick="closeSettings()">Cancel</button>
+        <button class="btn-sm" style="background:var(--accent); border:none;" onclick="saveKey()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const chat = document.getElementById("chat");
+    const userInput = document.getElementById("userInput");
+    const apiKeyInput = document.getElementById("apiKeyInput");
+
+    let apiKey = localStorage.getItem("aogl_gemini_key") || "";
+    let savedNotes = JSON.parse(localStorage.getItem("aogl_notes") || "[]");
+
+    // Agent Tools Definition (Function Calling)
+    const tools = [{
+      functionDeclarations: [
+        {
+          name: "saveNote",
+          description: "Save a note, task, or idea into local memory for the user.",
+          parameters: {
+            type: "OBJECT",
+            properties: {
+              title: { type: "STRING", description: "Short title of the note" },
+              content: { type: "STRING", description: "Details of the note or task" }
+            },
+            required: ["title", "content"]
+          }
+        },
+        {
+          name: "getSavedNotes",
+          description: "Retrieve all notes and tasks previously saved by the user.",
+          parameters: { type: "OBJECT", properties: {} }
+        }
+      ]
+    }];
+
+    function openSettings() {
+      apiKeyInput.value = apiKey;
+      document.getElementById("settingsModal").style.display = "flex";
+    }
+    function closeSettings() {
+      document.getElementById("settingsModal").style.display = "none";
+    }
+    function saveKey() {
+      apiKey = apiKeyInput.value.trim();
+      localStorage.setItem("aogl_gemini_key", apiKey);
+      closeSettings();
+      addMessage("API Key save ho gayi! Ab AOGL ready hai.", "agent");
+    }
+
+    function addMessage(text, type) {
+      const div = document.createElement("div");
+      div.className = type === "tool" ? "tool-log" : `msg ${type}`;
+      div.innerHTML = text;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    async function callGemini(contents) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: "You are AOGL (Autonomous Operations & Generative Logic), an advanced AI agent. Reply concisely in Hinglish/English matching the user. Use tools whenever asked to save or read notes/tasks." }]
+          },
+          contents,
+          tools
+        })
+      });
+      return await res.json();
+    }
+
+    async function sendMessage() {
+      const text = userInput.value.trim();
+      if (!text) return;
+      if (!apiKey) { openSettings(); return; }
+
+      addMessage(text, "user");
+      userInput.value = "";
+
+      let contents = [{ role: "user", parts: [{ text }] }];
+      try {
+        let data = await callGemini(contents);
+        const candidate = data.candidates?.[0]?.content;
+        if (!candidate) {
+          addMessage("Error: " + (data.error?.message || "Invalid response"), "agent");
+          return;
+        }
+
+        const part = candidate.parts?.[0];
+        if (part.functionCall) {
+          const { name, args } = part.functionCall;
+          addMessage(`⚙️ Executing tool: <b>${name}</b>`, "tool");
+
+          let toolResult = {};
+          if (name === "saveNote") {
+            savedNotes.push({ title: args.title, content: args.content, date: new Date().toLocaleString() });
+            localStorage.setItem("aogl_notes", JSON.stringify(savedNotes));
+            toolResult = { status: "success", message: `Saved note: ${args.title}` };
+          } else if (name === "getSavedNotes") {
+            toolResult = { notes: savedNotes };
+          }
+
+          contents.push(candidate);
+          contents.push({
+            role: "user",
+            parts: [{ functionResponse: { name, response: toolResult } }]
+          });
+
+          const followUp = await callGemini(contents);
+          const finalText = followUp.candidates?.[0]?.content?.parts?.[0]?.text || "Task complete.";
+          addMessage(finalText, "agent");
+        } else {
+          addMessage(part.text, "agent");
+        }
+      } catch (err) {
+        addMessage("Network error: " + err.message, "agent");
+      }
+    }
+  </script>
+</body>
+</html>
