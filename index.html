@@ -250,9 +250,9 @@
     </div>
     <div class="controls">
       <select id="modelSelect" title="Select Gemini Model">
-        <option value="gemini-2.5-flash">2.5 Flash (Fast)</option>
-        <option value="gemini-2.5-pro">2.5 Pro (Smart)</option>
-        <option value="gemini-2.0-flash">2.0 Flash</option>
+        <option value="gemini-3.5-flash-lite">3.5 Flash-Lite (Fast)</option>
+        <option value="gemini-3.5-flash">3.5 Flash</option>
+        <option value="gemini-3.5-pro">3.5 Pro</option>
       </select>
       <button class="btn-sm" onclick="clearChat()">Clear</button>
       <button class="btn-sm primary" onclick="openSettings()">
@@ -317,7 +317,13 @@
     updateStatus();
 
     const savedModel = localStorage.getItem("aogl_model");
-    if (savedModel) modelSelect.value = savedModel;
+    if (savedModel && [...modelSelect.options].some(o => o.value === savedModel)) {
+      modelSelect.value = savedModel;
+    } else {
+      modelSelect.value = "gemini-3.5-flash-lite";
+      localStorage.setItem("aogl_model", "gemini-3.5-flash-lite");
+    }
+
     modelSelect.addEventListener("change", () => {
       localStorage.setItem("aogl_model", modelSelect.value);
     });
